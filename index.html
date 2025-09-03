@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROS竞技机器人项目 - 技术分享</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow: hidden;
+            cursor: default;
+        }
+
+        .presentation-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 40px;
+            text-align: center;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .slide h1 {
+            font-size: 3.5rem;
+            color: white;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .slide h2 {
+            font-size: 2.5rem;
+            color: white;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .slide p {
+            font-size: 1.4rem;
+            color: rgba(255,255,255,0.9);
+            max-width: 800px;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .tech-item {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 10px 20px;
+            border-radius: 25px;
+            color: white;
+            font-weight: bold;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .architecture-diagram {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            max-width: 900px;
+            margin-top: 30px;
+        }
+
+        .layer {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .layer h3 {
+            color: #fff;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .layer p {
+            font-size: 1rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin-top: 30px;
+        }
+
+        .module-card {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .module-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .module-card h3 {
+            color: #fff;
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+        }
+
+        .module-card p {
+            font-size: 1rem;
+            color: rgba(255,255,255,0.8);
+            margin-bottom: 10px;
+        }
+
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            text-align: left;
+            margin: 20px 0;
+            max-width: 800px;
+            overflow-x: auto;
+        }
+
+        .workflow-steps {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .workflow-step {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.3);
+            min-width: 180px;
+            position: relative;
+        }
+
+        .workflow-step::after {
+            content: '→';
+            position: absolute;
+            right: -15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .workflow-step:last-child::after {
+            display: none;
+        }
+
+        .step-number {
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: bold;
+        }
+
+        .contact-info {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.3);
+            margin-top: 30px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .stat-item {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .navigation {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        .nav-button {
+            background: rgba(255,255,255,0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            font-size: 0.9rem;
+        }
+
+        .nav-button:hover {
+            background: rgba(255,255,255,0.4);
+            transform: translateY(-2px);
+        }
+
+        .nav-dots {
+            position: fixed;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .nav-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-dot.active {
+            background: white;
+            transform: scale(1.3);
+        }
+
+        .slide-counter {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            color: white;
+            font-size: 1.1rem;
+            z-index: 1000;
+            background: rgba(0,0,0,0.3);
+            padding: 10px 15px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .hotkeys {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9rem;
+            z-index: 1000;
+            background: rgba(0,0,0,0.3);
+            padding: 10px 15px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        @media (max-width: 768px) {
+            .slide h1 {
+                font-size: 2.5rem;
+            }
+
+            .slide h2 {
+                font-size: 2rem;
+            }
+
+            .slide p {
+                font-size: 1.2rem;
+            }
+
+            .modules-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .architecture-diagram {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .workflow-steps {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .workflow-step::after {
+                content: '↓';
+                right: 50%;
+                top: auto;
+                bottom: -15px;
+                transform: translateX(50%);
+            }
+
+            .navigation {
+                bottom: 20px;
+                gap: 10px;
+            }
+
+            .nav-button {
+                padding: 10px 15px;
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .slide {
+                padding: 20px;
+            }
+
+            .slide h1 {
+                font-size: 2rem;
+            }
+
+            .slide h2 {
+                font-size: 1.5rem;
+            }
+
+            .slide p {
+                font-size: 1rem;
+            }
+        }
+
+        .slide-transition-enter {
+            animation: slideInFromRight 0.6s ease-out;
+        }
+
+        .slide-transition-leave {
+            animation: slideOutToLeft 0.6s ease-out;
+        }
+
+        @keyframes slideInFromRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOutToLeft {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+        }
+
+        .highlight {
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        .python {
+            color: #3776ab;
+        }
+        .keyword {
+            color: #ff7b7b;
+        }
+        .string {
+            color: #98d8c8;
+        }
+        .comment {
+            color: #7c7c7c;
+        }
+        .function {
+            color: #f7ca88;
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <!-- 幻灯片计数器 -->
+        <div class="slide-counter">
+            <span id="current-slide">1</span> / <span id="total-slides">6</span>
+        </div>
+
+        <!-- 快捷键提示 -->
+        <div class="hotkeys">
+            ← → 空格 | Home End | F1帮助
+        </div>
+
+        <!-- 幻灯片1: 项目封面 -->
+        <div class="slide active" id="slide-1">
+            <h1>🤖 ROS竞技机器人系统</h1>
+            <p class="highlight" style="font-size: 1.8rem; margin-bottom: 30px;">
+                自主导航 · 目标检测 · 精准射击 · 语音控制
+            </p>
+            <p>基于ROS Melodic的完整竞技机器人解决方案</p>
+            <p>融合SLAM导航、计算机视觉、语音识别和自动控制技术</p>
+            
+            <div class="tech-stack">
+                <div class="tech-item">🔧 ROS Melodic</div>
+                <div class="tech-item">🐍 Python 3.x</div>
+                <div class="tech-item">⚡ C++17</div>
+                <div class="tech-item">👁️ OpenCV 4.x</div>
+                <div class="tech-item">🗺️ SLAM算法</div>
+                <div class="tech-item">🎯 目标检测</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number">20+</div>
+                    <div class="stat-label">ROS包模块</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">5000+</div>
+                    <div class="stat-label">代码行数</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">4</div>
+                    <div class="stat-label">核心子系统</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 幻灯片2: 系统架构 -->
+        <div class="slide" id="slide-2">
+            <h2>🏗️ 系统架构设计</h2>
+            <p>四层架构设计，模块化开发，松耦合集成</p>
+            
+            <div class="architecture-diagram">
+                <div class="layer">
+                    <h3>🎯 应用层</h3>
+                    <p>竞赛策略执行、任务规划、决策控制</p>
+                    <p><strong>关键包：</strong>user_demo, robot_slam/scripts</p>
+                </div>
+                <div class="layer">
+                    <h3>🧠 算法层</h3>
+                    <p>SLAM导航、目标检测、路径规划、射击控制</p>
+                    <p><strong>关键包：</strong>robot_slam, abot_find, track_tag</p>
+                </div>
+                <div class="layer">
+                    <h3>🔧 中间件层</h3>
+                    <p>ROS消息传递、节点通信、数据融合</p>
+                    <p><strong>技术：</strong>ROS Topics/Services, TF变换</p>
+                </div>
+                <div class="layer">
+                    <h3>⚙️ 硬件层</h3>
+                    <p>激光雷达、IMU、摄像头、射击机构</p>
+                    <p><strong>关键包：</strong>abot_base, abot_imu, shoot_cmd</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 幻灯片3: 核心模块详解 -->
+        <div class="slide" id="slide-3">
+            <h2>🔍 核心功能模块</h2>
+            <p>六大核心模块协同工作，实现完整的竞技机器人功能</p>
+            
+            <div class="modules-grid">
+                <div class="module-card">
+                    <h3>🗺️ robot_slam</h3>
+                    <p><strong>功能：</strong>SLAM建图与导航</p>
+                    <p><strong>技术：</strong>gmapping, move_base, 多目标导航</p>
+                    <p><strong>亮点：</strong>竞赛状态机，语音控制启动</p>
+                </div>
+                
+                <div class="module-card">
+                    <h3>🤖 abot_base</h3>
+                    <p><strong>功能：</strong>机器人硬件驱动</p>
+                    <p><strong>技术：</strong>底盘控制，IMU融合，里程计</p>
+                    <p><strong>亮点：</strong>EKF滤波，动态参数配置</p>
+                </div>
+                
+                <div class="module-card">
+                    <h3>👁️ abot_find</h3>
+                    <p><strong>功能：</strong>目标检测识别</p>
+                    <p><strong>技术：</strong>find_object_2d, 特征匹配</p>
+                    <p><strong>亮点：</strong>实时目标跟踪，3D坐标估算</p>
+                </div>
+                
+                <div class="module-card">
+                    <h3>🎯 shoot_cmd</h3>
+                    <p><strong>功能：</strong>自动射击控制</p>
+                    <p><strong>技术：</strong>串口通信，射击时机控制</p>
+                    <p><strong>亮点：</strong>精确目标锁定，可靠射击执行</p>
+                </div>
+                
+                <div class="module-card">
+                    <h3>🎤 robot_voice</h3>
+                    <p><strong>功能：</strong>语音识别控制</p>
+                    <p><strong>技术：</strong>讯飞SDK，唤醒词检测</p>
+                    <p><strong>亮点：</strong>中文语音识别，TTS语音反馈</p>
+                </div>
+                
+                <div class="module-card">
+                    <h3>📡 track_tag</h3>
+                    <p><strong>功能：</strong>AR标签跟踪</p>
+                    <p><strong>技术：</strong>ArUco标记，摄像头标定</p>
+                    <p><strong>亮点：</strong>高精度定位，6DOF姿态估计</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 幻灯片4: 核心代码展示 -->
+        <div class="slide" id="slide-4">
+            <h2>💻 核心技术实现</h2>
+            <p>展示关键算法和核心代码片段</p>
+            
+            <div class="code-block">
+<span class="comment"># 多目标导航核心算法 - navigation_multi_goals.py</span>
+<span class="keyword">class</span> <span class="function">MultiGoalNavigator</span>:
+    <span class="keyword">def</span> <span class="function">__init__</span>(self):
+        self.<span class="python">move_base</span> = actionlib.SimpleActionClient(<span class="string">'move_base'</span>, MoveBaseAction)
+        self.<span class="python">goals</span> = self.load_waypoints()
+        
+    <span class="keyword">def</span> <span class="function">navigate_to_goals</span>(self):
+        <span class="keyword">for</span> i, goal <span class="keyword">in</span> enumerate(self.<span class="python">goals</span>):
+            <span class="comment"># 设置导航目标</span>
+            goal_msg = MoveBaseGoal()
+            goal_msg.target_pose.pose.position.<span class="python">x</span> = goal[<span class="string">'x'</span>]
+            goal_msg.target_pose.pose.position.<span class="python">y</span> = goal[<span class="string">'y'</span>]
+            
+            <span class="comment"># 发送目标并等待结果</span>
+            self.<span class="python">move_base</span>.send_goal(goal_msg)
+            success = self.<span class="python">move_base</span>.wait_for_result()
+            
+            <span class="keyword">if</span> success:
+                rospy.loginfo(<span class="string">f"到达目标点 {i+1}"</span>)
+                self.execute_task_at_waypoint(i)
+</div>
+
+            <div class="code-block">
+<span class="comment"># PID精确定位控制算法 - cam_track_node.cpp</span>
+<span class="keyword">class</span> <span class="function">PIDController</span> {
+    <span class="keyword">double</span> kp, ki, kd;
+    <span class="keyword">double</span> prev_error, integral;
+    
+<span class="keyword">public</span>:
+    <span class="keyword">double</span> <span class="function">calculate</span>(<span class="keyword">double</span> error) {
+        integral += error;
+        <span class="keyword">double</span> derivative = error - prev_error;
+        <span class="keyword">double</span> output = kp * error + ki * integral + kd * derivative;
+        prev_error = error;
+        <span class="keyword">return</span> output;
+    }
+};
+</div>
+
+            <p><strong>技术亮点：</strong></p>
+            <div class="tech-stack">
+                <div class="tech-item">🎯 PID精确定位控制</div>
+                <div class="tech-item">🔄 KCF+Kalman混合跟踪</div>
+                <div class="tech-item">📊 EKF多传感器融合</div>
+                <div class="tech-item">⚡ 实时决策与控制</div>
+            </div>
+        </div>
+
+        <!-- 幻灯片5: 系统工作流程 -->
+        <div class="slide" id="slide-5">
+            <h2>🔄 系统工作流程</h2>
+            <p>完整的竞技任务执行流程，6步协调完成</p>
+            
+            <div class="workflow-steps">
+                <div class="workflow-step">
+                    <div class="step-number">1</div>
+                    <h3>系统初始化</h3>
+                    <p>启动ROS节点</p>
+                    <p>硬件自检</p>
+                    <p>传感器标定</p>
+                </div>
+                
+                <div class="workflow-step">
+                    <div class="step-number">2</div>
+                    <h3>语音唤醒</h3>
+                    <p>等待启动指令</p>
+                    <p>语音识别确认</p>
+                    <p>系统状态切换</p>
+                </div>
+                
+                <div class="workflow-step">
+                    <div class="step-number">3</div>
+                    <h3>建图导航</h3>
+                    <p>SLAM实时建图</p>
+                    <p>路径规划计算</p>
+                    <p>避障导航执行</p>
+                </div>
+                
+                <div class="workflow-step">
+                    <div class="step-number">4</div>
+                    <h3>目标检测</h3>
+                    <p>视觉目标搜索</p>
+                    <p>特征匹配识别</p>
+                    <p>3D坐标计算</p>
+                </div>
+                
+                <div class="workflow-step">
+                    <div class="step-number">5</div>
+                    <h3>精准射击</h3>
+                    <p>目标锁定跟踪</p>
+                    <p>射击参数计算</p>
+                    <p>执行射击动作</p>
+                </div>
+                
+                <div class="workflow-step">
+                    <div class="step-number">6</div>
+                    <h3>任务完成</h3>
+                    <p>结果验证确认</p>
+                    <p>系统状态复位</p>
+                    <p>等待下轮指令</p>
+                </div>
+            </div>
+
+            <div class="code-block" style="max-width: 600px; margin: 30px auto;">
+<span class="comment"># 快速启动命令</span>
+<span class="keyword">$ cd</span> ~/demo03_ws
+<span class="keyword">$ source</span> devel/setup.bash
+<span class="keyword">$ ./1.sh</span>  <span class="comment"># 一键启动所有模块</span>
+
+<span class="comment"># 或分步启动</span>
+<span class="keyword">$ roslaunch</span> abot_bringup robot_with_imu.launch
+<span class="keyword">$ roslaunch</span> robot_slam navigation.launch
+<span class="keyword">$ roslaunch</span> robot_slam shoot_point.launch
+</div>
+        </div>
+
+        <!-- 幻灯片6: 项目总结与联系方式 -->
+        <div class="slide" id="slide-6">
+            <h2>🎯 项目成果与展望</h2>
+            <p>完整的ROS竞技机器人系统，融合多项前沿技术</p>
+            
+            <div class="contact-info">
+                <h3 style="color: white; margin-bottom: 20px;">📈 项目统计</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-number">20+</div>
+                        <div class="stat-label">ROS功能包</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">5000+</div>
+                        <div class="stat-label">代码行数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">15+</div>
+                        <div class="stat-label">Launch配置</div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <h3 style="color: white; margin-bottom: 15px;">🚀 技术特色</h3>
+                    <div class="tech-stack">
+                        <div class="tech-item">✨ 完整竞技解决方案</div>
+                        <div class="tech-item">🎯 毫米级定位精度</div>
+                        <div class="tech-item">⚡ 实时决策响应</div>
+                        <div class="tech-item">🔧 模块化可扩展</div>
+                        <div class="tech-item">📱 多模态交互</div>
+                        <div class="tech-item">🛡️ 鲁棒性设计</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px;">
+                    <p style="font-size: 1.2rem; color: white;">
+                        <strong>🎓 技术交流 | 📧 项目咨询 | 🤝 合作机会</strong>
+                    </p>
+                    <p style="color: rgba(255,255,255,0.8); margin-top: 10px;">
+                        感谢观看！欢迎技术交流与合作
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 导航控制 -->
+        <div class="navigation">
+            <button class="nav-button" onclick="previousSlide()">← 上一页</button>
+            <button class="nav-button" onclick="nextSlide()">下一页 →</button>
+        </div>
+
+        <!-- 导航点 -->
+        <div class="nav-dots">
+            <div class="nav-dot active" onclick="goToSlide(1)"></div>
+            <div class="nav-dot" onclick="goToSlide(2)"></div>
+            <div class="nav-dot" onclick="goToSlide(3)"></div>
+            <div class="nav-dot" onclick="goToSlide(4)"></div>
+            <div class="nav-dot" onclick="goToSlide(5)"></div>
+            <div class="nav-dot" onclick="goToSlide(6)"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 6;
+
+        // 更新幻灯片显示
+        function updateSlide() {
+            // 隐藏所有幻灯片
+            document.querySelectorAll('.slide').forEach(slide => {
+                slide.classList.remove('active');
+            });
+            
+            // 显示当前幻灯片
+            document.getElementById(`slide-${currentSlide}`).classList.add('active');
+            
+            // 更新计数器
+            document.getElementById('current-slide').textContent = currentSlide;
+            
+            // 更新导航点
+            document.querySelectorAll('.nav-dot').forEach((dot, index) => {
+                dot.classList.toggle('active', index + 1 === currentSlide);
+            });
+        }
+
+        // 下一张幻灯片
+        function nextSlide() {
+            if (currentSlide < totalSlides) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        // 上一张幻灯片
+        function previousSlide() {
+            if (currentSlide > 1) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        // 跳转到指定幻灯片
+        function goToSlide(slideNumber) {
+            if (slideNumber >= 1 && slideNumber <= totalSlides) {
+                currentSlide = slideNumber;
+                updateSlide();
+            }
+        }
+
+        // 显示帮助信息
+        function showHelp() {
+            alert(`ROS项目演示控制帮助：
+
+📌 导航控制：
+• ← → 方向键：切换幻灯片
+• 空格键：下一张幻灯片
+• Home：回到首页
+• End：跳转到最后一页
+• F1：显示此帮助
+
+📌 鼠标控制：
+• 点击导航按钮切换
+• 点击右侧圆点跳转
+• 滚轮滚动切换
+
+📌 快捷操作：
+• F11：全屏演示
+• Esc：退出全屏`);
+        }
+
+        // 键盘事件处理
+        document.addEventListener('keydown', function(event) {
+            switch(event.key) {
+                case 'ArrowLeft':
+                    previousSlide();
+                    event.preventDefault();
+                    break;
+                case 'ArrowRight':
+                case ' ':
+                    nextSlide();
+                    event.preventDefault();
+                    break;
+                case 'Home':
+                    goToSlide(1);
+                    event.preventDefault();
+                    break;
+                case 'End':
+                    goToSlide(totalSlides);
+                    event.preventDefault();
+                    break;
+                case 'F1':
+                    showHelp();
+                    event.preventDefault();
+                    break;
+                case 'Escape':
+                    if (document.fullscreenElement) {
+                        document.exitFullscreen();
+                    }
+                    break;
+            }
+        });
+
+        // 滚轮事件处理
+        let wheelTimeout;
+        document.addEventListener('wheel', function(event) {
+            clearTimeout(wheelTimeout);
+            wheelTimeout = setTimeout(() => {
+                if (event.deltaY > 0) {
+                    nextSlide();
+                } else if (event.deltaY < 0) {
+                    previousSlide();
+                }
+            }, 50);
+        });
+
+        // 触摸事件处理（移动端支持）
+        let touchStartX = 0;
+        document.addEventListener('touchstart', function(event) {
+            touchStartX = event.touches[0].clientX;
+        });
+
+        document.addEventListener('touchend', function(event) {
+            const touchEndX = event.changedTouches[0].clientX;
+            const diff = touchStartX - touchEndX;
+            
+            if (Math.abs(diff) > 50) { // 最小滑动距离
+                if (diff > 0) {
+                    nextSlide();
+                } else {
+                    previousSlide();
+                }
+            }
+        });
+
+        // 防止右键菜单
+        document.addEventListener('contextmenu', function(event) {
+            event.preventDefault();
+        });
+
+        // F11 全屏支持
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'F11') {
+                event.preventDefault();
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen();
+                } else {
+                    document.exitFullscreen();
+                }
+            }
+        });
+
+        // 双击进入全屏
+        document.addEventListener('dblclick', function() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            }
+        });
+
+        // 初始化
+        document.getElementById('total-slides').textContent = totalSlides;
+        updateSlide();
+
+        // 页面加载完成后的初始化
+        window.addEventListener('load', function() {
+            console.log('ROS项目展示系统加载完成');
+            console.log(`总共 ${totalSlides} 张幻灯片`);
+            console.log('按 F1 查看控制帮助');
+        });
+    </script>
+</body>
+</html>
